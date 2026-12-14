@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import inspect
 from typing import Literal
 
 import pandas as pd
@@ -56,5 +57,8 @@ def adf_test(series: pd.Series, *, maxlag: int | None = None, regression: str = 
         raise ValueError("ADF requires at least five numeric observations")
     if maxlag is not None and maxlag < 0:
         raise ValueError("maxlag must be non-negative")
-    statistic, p_value, used_lag, nobs, critical_values, information_criterion = adfuller(values, maxlag=maxlag, regression=regression, autolag="AIC", result_object=False)
+    kwargs = {"maxlag": maxlag, "regression": regression, "autolag": "AIC"}
+    if "result_object" in inspect.signature(adfuller).parameters:
+        kwargs["result_object"] = False
+    statistic, p_value, used_lag, nobs, critical_values, information_criterion = adfuller(values, **kwargs)
     return pd.Series({"statistic": statistic, "p_value": p_value, "used_lag": used_lag, "n_observations": nobs, "critical_1pct": critical_values["1%"], "critical_5pct": critical_values["5%"], "critical_10pct": critical_values["10%"], "aic": information_criterion})
