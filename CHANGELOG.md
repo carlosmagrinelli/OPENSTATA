@@ -1,5 +1,9 @@
 # Changelog
 
+## Maintenance note
+
+The repository's CI currently validates Python 3.9 and 3.12 on Ubuntu 24.04. The ADF implementation supports both older and newer compatible statsmodels APIs.
+
 ## 0.5.0 — Professional workflow modules
 
 - Added entity and time fixed effects with optional entity clustering.
