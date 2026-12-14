@@ -4,20 +4,20 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "openstata"
-version = "0.3.0"
+version = "0.4.0"
 description = "Transparent statistics and econometrics for financial time series"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { file = "LICENSE" }
 authors = [{ name = "Guilherme Montanher" }]
-dependencies = ["numpy>=1.24", "pandas>=2.0", "statsmodels>=0.14"]
+dependencies = ["numpy>=1.24", "pandas>=2.0", "scipy>=1.10", "statsmodels>=0.14"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
 
 [project.urls]
 Repository = "https://github.com/carlosmagrinelli/OPENSTATA"
 Issues = "https://github.com/carlosmagrinelli/OPENSTATA/issues"
-
-[project.optional-dependencies]
-dev = ["pytest>=7"]
 
 [project.scripts]
 openstata = "openstata.cli:main"

@@ -29,12 +29,22 @@ O projeto não afirma substituir o Stata hoje. O núcleo atual cobre métricas f
 ### Econometria
 
 - regressão OLS;
+- WLS e GLS;
+- erros-padrão HAC/Newey-West;
 - intercepto configurável;
 - remoção explícita de observações incompletas;
 - erros-padrão robustos HC1 por padrão;
 - tabela com coeficientes, erro-padrão, estatística t, p-valor e intervalos de confiança;
+- testes t, F e Wald;
+- diagnósticos de heterocedasticidade, autocorrelação e VIF;
 - R², R² ajustado, observações e graus de liberdade;
 - objeto de resultado estável para scripts, notebooks e relatórios.
+
+### Painel e séries temporais
+
+O release atual também oferece efeitos fixos por entidade, defasagens, diferenças, estatísticas móveis e teste ADF de raiz unitária. O estimador Difference-in-Differences implementa o desenho 2x2 com a interação `treated_post` explicitamente exposta.
+
+Resultados econométricos podem ser exportados para CSV, Markdown e HTML, e relatórios Markdown reproduzíveis podem ser gerados a partir de vários modelos.
 
 ## Exemplo econométrico
 
@@ -97,6 +107,16 @@ openstata prices.csv \
   --periods-per-year 252
 ```
 
+Os subcomandos econométricos podem ser usados diretamente:
+
+```bash
+openstata regress data.csv --y asset_return --x market_return interest_rate \
+  --covariance HAC --maxlags 5 --format json
+
+openstata did panel.csv --y outcome --treated treated --post post \
+  --format csv --output did_table.csv
+```
+
 ## Instalação
 
 ```bash
@@ -133,11 +153,10 @@ O que já existe é uma base correta para esse caminho: pacote versionado, teste
 ## Roadmap profissional
 
 1. **Dados e reprodução:** leitura robusta de CSV/Parquet, schemas, metadados e snapshots de análise.
-2. **Econometria:** OLS completo, WLS, GLS, HAC/Newey-West, séries temporais, painel e variáveis instrumentais.
-3. **Inferência:** testes t/F, Wald, diagnósticos, multicolinearidade, heterocedasticidade e autocorrelação.
-4. **Pesquisa reproduzível:** tabelas, gráficos, relatórios HTML e exportação para formatos comuns.
-5. **Interface:** CLI com subcomandos, notebooks de exemplo e documentação de API.
-6. **Produção:** versionamento semântico, cobertura de testes, benchmarks, segurança de dependências e política de compatibilidade.
+2. **Econometria avançada:** variáveis instrumentais, modelos de painel com clusters, event studies e séries temporais ARIMA.
+3. **Inferência:** bootstrap, testes de especificação e intervalos de confiança simultâneos.
+4. **Pesquisa reproduzível:** gráficos, relatórios HTML completos e tabelas lado a lado.
+5. **Produção:** cobertura de testes, benchmarks, segurança de dependências e política de compatibilidade.
 
 ## Contribuição
 
