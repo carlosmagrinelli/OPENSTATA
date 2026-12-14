@@ -14,14 +14,17 @@ from .metrics import (
     volatility,
 )
 from .portfolio import portfolio_returns, portfolio_statistics
+from .regression import OLSResult, ols
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 __all__ = [
     "annualized_return",
     "correlation_matrix",
     "cumulative_returns",
     "descriptive_stats",
     "max_drawdown",
+    "OLSResult",
+    "ols",
     "portfolio_returns",
     "portfolio_statistics",
     "returns",

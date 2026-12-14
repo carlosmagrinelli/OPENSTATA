@@ -2,20 +2,100 @@
 
 [![CI](https://github.com/carlosmagrinelli/OPENSTATA/actions/workflows/ci.yml/badge.svg)](https://github.com/carlosmagrinelli/OPENSTATA/actions/workflows/ci.yml)
 
-**openstata** é uma biblioteca Python open source para estatística descritiva, análise de risco e avaliação de carteiras com séries financeiras. O projeto existe para tornar os cálculos comuns de mercado **transparentes, reproduzíveis e fáceis de auditar** — sem sinais de trading opacos e sem promessas de retorno.
+**openstata** é um toolkit Python open source para estatística, econometria e análise de risco em dados financeiros. Seu objetivo é oferecer uma alternativa aberta, reproduzível e auditável para o fluxo de trabalho quantitativo que normalmente combina planilhas, scripts e ferramentas proprietárias.
 
-Ele é voltado para estudantes, pesquisadores, analistas e desenvolvedores que precisam de blocos estatísticos pequenos e combináveis para explorar dados de preços e retornos.
+O projeto não afirma substituir o Stata hoje. O núcleo atual cobre métricas financeiras, análise de carteiras e OLS com inferência robusta. A meta de longo prazo é construir uma plataforma econométrica aberta e profissional, com API Python, CLI, notebooks e relatórios reproduzíveis.
 
 > Este software é educacional e analítico. Não é recomendação de investimento, sistema de trading, serviço de dados ou garantia de resultados futuros.
 
-## O que o projeto cobre
+## O que existe hoje
 
-- **Transformação de dados:** retornos simples, retornos logarítmicos e índice de riqueza acumulada.
-- **Estatística descritiva:** média, desvio padrão, quantis e extremos.
-- **Risco:** volatilidade anualizada, volatilidade móvel, VaR histórico, downside risk e maximum drawdown.
-- **Desempenho:** retorno anualizado, Sharpe ratio e Sortino ratio.
-- **Carteiras:** retorno de carteira com pesos estáticos, correlação e resumo de risco/retorno.
-- **Automação:** uma CLI simples para analisar uma coluna de preços ou retornos em CSV.
+### Estatística e risco
+
+- retornos simples e logarítmicos;
+- estatística descritiva e quantis;
+- retorno anualizado e índice de riqueza;
+- volatilidade anualizada e rolling volatility;
+- Sharpe ratio, Sortino ratio e VaR histórico;
+- maximum drawdown e matriz de correlação.
+
+### Carteiras
+
+- retorno de carteira com pesos estáticos;
+- pesos nomeados e alinhados por ativo;
+- posições vendidas por pesos negativos;
+- resumo de retorno, volatilidade, Sharpe e drawdown.
+
+### Econometria
+
+- regressão OLS;
+- intercepto configurável;
+- remoção explícita de observações incompletas;
+- erros-padrão robustos HC1 por padrão;
+- tabela com coeficientes, erro-padrão, estatística t, p-valor e intervalos de confiança;
+- R², R² ajustado, observações e graus de liberdade;
+- objeto de resultado estável para scripts, notebooks e relatórios.
+
+## Exemplo econométrico
+
+```python
+import pandas as pd
+from openstata import ols
+
+sample = pd.DataFrame({
+    "asset_return": [0.012, -0.004, 0.018, 0.007, -0.002, 0.011],
+    "market_return": [0.010, -0.006, 0.015, 0.005, -0.004, 0.009],
+})
+
+model = ols(
+    y=sample["asset_return"],
+    X=sample[["market_return"]],
+    cov_type="HC1",
+)
+
+print(model.summary())
+print(model.coefficients)
+```
+
+O resultado é deliberadamente explícito: o usuário consegue inspecionar os coeficientes, a convenção de covariância e os dados usados no ajuste.
+
+## Exemplo de carteira
+
+```python
+import pandas as pd
+from openstata import portfolio_statistics
+
+asset_returns = pd.DataFrame({
+    "ETF_A": [0.01, -0.02, 0.015, 0.0],
+    "ETF_B": [0.005, -0.01, 0.01, 0.002],
+})
+
+summary = portfolio_statistics(
+    asset_returns,
+    {"ETF_A": 0.6, "ETF_B": 0.4},
+    periods_per_year=252,
+)
+print(summary)
+```
+
+## CLI
+
+Dado um CSV com uma coluna `close` de preços:
+
+```bash
+openstata prices.csv --column close --returns
+```
+
+A CLI imprime estatísticas descritivas, volatilidade anualizada, Sharpe, VaR histórico e maximum drawdown. Parâmetros importantes são explícitos:
+
+```bash
+openstata prices.csv \
+  --column close \
+  --returns \
+  --risk-free-rate 0.04 \
+  --confidence 0.99 \
+  --periods-per-year 252
+```
 
 ## Instalação
 
@@ -32,69 +112,36 @@ python -m pip install -e '.[dev]'
 python -m pytest
 ```
 
-## Exemplo rápido
-
-```python
-import pandas as pd
-from openstata import (
-    max_drawdown,
-    portfolio_statistics,
-    returns,
-    sharpe_ratio,
-    volatility,
-)
-
-prices = pd.Series([100, 102, 101, 105, 103])
-period_returns = returns(prices)
-
-print("volatilidade:", volatility(period_returns))
-print("Sharpe:", sharpe_ratio(period_returns))
-print("drawdown:", max_drawdown(prices))
-
-asset_returns = pd.DataFrame({
-    "ETF_A": [0.01, -0.02, 0.015, 0.0],
-    "ETF_B": [0.005, -0.01, 0.01, 0.002],
-})
-print(portfolio_statistics(asset_returns, {"ETF_A": 0.6, "ETF_B": 0.4}, periods_per_year=252))
-```
-
-## Linha de comando
-
-Dado um CSV com uma coluna `close` de preços:
-
-```bash
-openstata prices.csv --column close --returns
-```
-
-A CLI imprime estatística descritiva, volatilidade anualizada, Sharpe, VaR histórico de 95% e maximum drawdown.
-
-## Convenções estatísticas
+## Convenções e responsabilidade analítica
 
 - Retorno simples: `P_t / P_(t-1) - 1`.
 - Retorno logarítmico: `log(P_t) - log(P_(t-1))`.
 - Volatilidade: desvio padrão amostral anualizado por `sqrt(periods_per_year)`.
-- Sharpe: excesso de retorno sobre uma taxa livre de risco anual constante.
-- VaR histórico: quantil empírico convertido em um limiar de perda positivo.
-- Maximum drawdown: pior perda percentual entre um pico e o vale seguinte.
-- Pesos de carteira: devem ser nomeados e somar exatamente 1.0; pesos negativos são aceitos para representar posições vendidas.
+- Sharpe: excesso de retorno sobre taxa livre de risco anual constante.
+- VaR histórico: quantil empírico convertido em limiar de perda positivo.
+- OLS: `statsmodels` como motor numérico, com HC1 por padrão no resultado exposto.
+- Dados faltantes: removidos apenas nas linhas completas do modelo OLS; a quantidade de observações é reportada.
 
-As convenções ficam explícitas no código e nos testes para que sejam revisadas antes de qualquer uso em produção.
+O openstata não baixa cotações, não corrige automaticamente eventos corporativos, não valida a qualidade da fonte, não prevê preços e não executa ordens. O usuário deve controlar frequência, calendário, moeda, ajustes, custos, look-ahead bias, survivorship bias e hipótese estatística.
 
-## O que o openstata não faz
+## Pode substituir o Stata?
 
-O pacote não baixa cotações, não valida a qualidade da fonte de dados, não prevê preços, não executa ordens e não substitui revisão estatística ou controles de risco. O usuário é responsável por frequência, moeda, ajustes corporativos, custos, sobrevivorship bias e demais hipóteses da análise.
+Ainda não. O Stata é uma plataforma madura, ampla e integrada. Para atingir equivalência real, o openstata ainda precisa de dados em painel, séries temporais econométricas, modelos de efeitos fixos e aleatórios, variáveis instrumentais, Difference-in-Differences, testes estatísticos, tabelas de publicação, gráficos, importadores, documentação extensa e compatibilidade de scripts.
 
-## Roadmap
+O que já existe é uma base correta para esse caminho: pacote versionado, testes, CI, API com resultados auditáveis, dependências declaradas e convenções documentadas. O projeto não usa a palavra “substituto” para esconder lacunas; cada nova capacidade deve entrar com especificação, teste e documentação.
 
-- [ ] Intervalos de confiança e testes de hipótese para retornos.
-- [ ] VaR paramétrico e Expected Shortfall.
-- [ ] Rebalanceamento e custos de transação em simulações.
-- [ ] Relatórios HTML reproduzíveis.
-- [ ] Documentação com exemplos reais e datasets fornecidos pelos usuários.
+## Roadmap profissional
+
+1. **Dados e reprodução:** leitura robusta de CSV/Parquet, schemas, metadados e snapshots de análise.
+2. **Econometria:** OLS completo, WLS, GLS, HAC/Newey-West, séries temporais, painel e variáveis instrumentais.
+3. **Inferência:** testes t/F, Wald, diagnósticos, multicolinearidade, heterocedasticidade e autocorrelação.
+4. **Pesquisa reproduzível:** tabelas, gráficos, relatórios HTML e exportação para formatos comuns.
+5. **Interface:** CLI com subcomandos, notebooks de exemplo e documentação de API.
+6. **Produção:** versionamento semântico, cobertura de testes, benchmarks, segurança de dependências e política de compatibilidade.
 
 ## Contribuição
 
-Contribuições são bem-vindas. Cada nova métrica deve documentar sua convenção estatística e incluir testes para casos normais e entradas inválidas. Execute `python -m pytest` antes de abrir um pull request. Consulte [CONTRIBUTING.md](CONTRIBUTING.md).
+Contribuições são bem-vindas. Cada métrica ou estimador deve documentar sua convenção estatística, limitações e incluir testes para casos normais e entradas inválidas. Execute `python -m pytest` antes de abrir um pull request. Consulte [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licença
 
