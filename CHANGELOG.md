@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0 — Professional workflow modules
+
+- Added entity and time fixed effects with optional entity clustering.
+- Added two-stage least squares instrumental-variable estimation.
+- Added ARIMA/SARIMA fitting and forecasting.
+- Added event-study indicators with unit and calendar-time effects.
+- Added Ramsey RESET and Jarque-Bera specification diagnostics.
+- Added reproducible return, drawdown and residual plots.
+- Added a complete API reference under `docs/API.md`.
+
 ## 0.4.0 — Econometric workflow expansion
 
 - Added WLS, GLS and HAC/Newey-West covariance support.

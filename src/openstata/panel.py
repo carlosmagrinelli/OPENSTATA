@@ -10,17 +10,37 @@ def fixed_effects(
     X: pd.DataFrame,
     entity: pd.Series,
     *,
+    time: pd.Series | None = None,
     cov_type: str = "HC1",
     cov_kwds: dict | None = None,
 ) -> OLSResult:
-    """Estimate a one-way entity fixed-effects model by within transformation.
+    """Estimate one-way or two-way fixed effects using within transformation.
 
-    The estimator removes each entity's time-invariant mean from `y` and `X`.
-    The returned coefficients are slope effects; no intercept is estimated.
+    If ``time`` is supplied, entity and time means are removed. For dependent
+    observations within entities, pass ``cov_type='cluster'`` and
+    ``cov_kwds={'groups': entity}`` to obtain entity-clustered covariance.
     """
-    frame = pd.concat([pd.Series(y, name="__y__"), X, pd.Series(entity, name="__entity__")], axis=1).dropna()
+    columns = list(X.columns)
+    frame = pd.concat([pd.Series(y, name="__y__"), X, pd.Series(entity, name="__entity__")], axis=1)
+    if time is not None:
+        frame["__time__"] = pd.Series(time)
+    frame = frame.dropna()
     if frame.empty or frame["__entity__"].nunique() < 2:
         raise ValueError("panel data must contain at least two entities and complete observations")
-    regressors = X.columns.tolist()
-    demeaned = frame.groupby("__entity__", sort=False)[["__y__", *regressors]].transform(lambda value: value - value.mean())
-    return ols(demeaned["__y__"], demeaned[regressors], add_intercept=False, cov_type=cov_type, cov_kwds=cov_kwds)
+    if time is not None and frame["__time__"].nunique() < 2:
+        raise ValueError("time fixed effects require at least two periods")
+    values = ["__y__", *columns]
+    if time is None:
+        demeaned = frame[values] - frame.groupby("__entity__", sort=False)[values].transform("mean")
+    else:
+        grand = frame[values].mean()
+        demeaned = (
+            frame[values]
+            - frame.groupby("__entity__", sort=False)[values].transform("mean")
+            - frame.groupby("__time__", sort=False)[values].transform("mean")
+            + grand
+        )
+    kwargs = dict(cov_kwds or {})
+    if cov_type.lower() == "cluster" and "groups" not in kwargs:
+        kwargs["groups"] = frame["__entity__"]
+    return ols(demeaned["__y__"], demeaned[columns], add_intercept=False, cov_type=cov_type, cov_kwds=kwargs)

@@ -46,6 +46,8 @@ O release atual também oferece efeitos fixos por entidade, defasagens, diferen�
 
 Resultados econométricos podem ser exportados para CSV, Markdown e HTML, e relatórios Markdown reproduzíveis podem ser gerados a partir de vários modelos.
 
+O pacote também inclui 2SLS para variáveis instrumentais, ARIMA/SARIMA para séries temporais, event studies com efeitos fixos de unidade e calendário, Ramsey RESET, Jarque-Bera e gráficos de retorno acumulado, drawdown e resíduos. Essas ferramentas expõem as hipóteses e não transformam diagnósticos em decisões automáticas.
+
 ## Exemplo econométrico
 
 ```python
@@ -161,6 +163,8 @@ O que já existe é uma base correta para esse caminho: pacote versionado, teste
 ## Contribuição
 
 Contribuições são bem-vindas. Cada métrica ou estimador deve documentar sua convenção estatística, limitações e incluir testes para casos normais e entradas inválidas. Execute `python -m pytest` antes de abrir um pull request. Consulte [CONTRIBUTING.md](CONTRIBUTING.md).
+
+A referência detalhada das funções, hipóteses e limitações está em [docs/API.md](docs/API.md).
 
 ## Licença
 
