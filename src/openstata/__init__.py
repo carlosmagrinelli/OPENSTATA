@@ -1,24 +1,33 @@
-"""Simple, transparent statistics for financial time series."""
+"""Openstata: transparent statistics and risk analytics for financial time series."""
 
 from .metrics import (
     annualized_return,
     correlation_matrix,
+    cumulative_returns,
     descriptive_stats,
     max_drawdown,
     returns,
+    rolling_volatility,
     sharpe_ratio,
+    sortino_ratio,
     value_at_risk,
     volatility,
 )
+from .portfolio import portfolio_returns, portfolio_statistics
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = [
     "annualized_return",
     "correlation_matrix",
+    "cumulative_returns",
     "descriptive_stats",
     "max_drawdown",
+    "portfolio_returns",
+    "portfolio_statistics",
     "returns",
+    "rolling_volatility",
     "sharpe_ratio",
+    "sortino_ratio",
     "value_at_risk",
     "volatility",
 ]
